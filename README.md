@@ -8,6 +8,7 @@ A small Java 21 / Spring Boot application that demonstrates a pull-request-to-pr
 - `GET /actuator/health` exposes the Spring Boot health check.
 - JUnit unit tests run with Surefire; HTTP integration tests run with Failsafe.
 - `./mvnw verify` enforces at least 80% line coverage with JaCoCo. The Spring Boot launcher class is excluded as generated entry-point boilerplate.
+- Pull requests from this repository get a single JaCoCo coverage comment (line coverage and gate result), updated on each run. Fork and Dependabot PRs have read-only tokens, so their coverage appears in the workflow run summary instead.
 
 Run locally with `./mvnw spring-boot:run`, then visit `http://localhost:8080/api/hello`.
 
