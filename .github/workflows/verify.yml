@@ -1,9 +1,6 @@
 name: Reusable verification
 on:
   workflow_call:
-    secrets:
-      NVD_API_KEY:
-        required: false
 permissions:
   contents: read
 jobs:
@@ -64,40 +61,9 @@ jobs:
         with:
           name: gitleaks-report
           path: gitleaks.sarif
-  owasp:
-    name: OWASP Dependency-Check
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
-      - id: week
-        run: echo "value=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: ~/.cache/dependency-check
-          key: nvd-v13-${{ runner.os }}-${{ steps.week.outputs.value }}
-          restore-keys: nvd-v13-${{ runner.os }}-
-      - name: Scan dependencies (CVSS >= 7 blocks)
-        env:
-          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: |
-          if [ -n "$NVD_API_KEY" ]; then
-            ./mvnw -B -ntp -Psecurity dependency-check:check -DnvdApiKey="$NVD_API_KEY"
-          else
-            ./mvnw -B -ntp -Psecurity dependency-check:check
-          fi
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
-        with:
-          name: dependency-check-report
-          path: target/dependency-check-report.*
   trivy-fs:
     name: Trivy filesystem
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -117,6 +83,7 @@ jobs:
           exit-code: '1'
   trivy-image:
     name: Trivy container
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6

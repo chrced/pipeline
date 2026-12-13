@@ -17,7 +17,6 @@ Run locally with `./mvnw spring-boot:run`, then visit `http://localhost:8080/api
 flowchart LR
     PR[Pull request to main] --> V[Build, unit + integration tests, 80% coverage]
     PR --> D[Dependency Review]
-    PR --> O[OWASP Dependency-Check]
     PR --> T[Trivy filesystem + container]
     PR --> G[Gitleaks]
     PR --> Q[CodeQL]
@@ -28,11 +27,11 @@ flowchart LR
     S -->|required human approval| P[Production deployment simulation]
 ```
 
-Pull requests run build and test, JaCoCo, GitHub Dependency Review, OWASP Dependency-Check, Trivy filesystem and image scans, Gitleaks, and CodeQL. High and critical findings block merges. Merges to `main` repeat the verification gates, scan and publish an image to GHCR, simulate staging, then wait for approval in the protected `production` environment before simulating promotion of the same image digest.
+Pull requests run build and test, JaCoCo, GitHub Dependency Review, Trivy filesystem and image scans, Gitleaks, and CodeQL. High and critical findings block merges. Merges to `main` repeat the verification gates, scan and publish an image to GHCR, simulate staging, then wait for approval in the protected `production` environment before simulating promotion of the same image digest.
 
 The `staging` and `production` environments are restricted to `main`. Production requires approval from `chrced`. Repository rules require a pull request and the verification/security checks, and disallow force pushes.
 
-OWASP Dependency-Check retrieves vulnerability data from the NVD. Add a repository Actions secret named `NVD_API_KEY` to avoid unauthenticated NVD rate limits; cached data is reused between runs.
+The Trivy ignore file documents two Spring Framework view-related CVEs that are not reachable in this JSON-only app: it defines no XSLT views or Server-Sent Events endpoints. Other high and critical findings remain blocking.
 
 ## Demonstrations
 

@@ -10,4 +10,9 @@ public class HelloController {
     public Map<String, String> hello() {
         return Map.of("message", "Hello from the DevSecOps pipeline!");
     }
+
+    @GetMapping("/api/version")
+    public Map<String, String> version() {
+        return Map.of("version", "1.0.0");
+    }
 }
