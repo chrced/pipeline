@@ -12,3 +12,29 @@ jobs:
   verify:
     name: Verify
     uses: ./.github/workflows/verify.yml
+  coverage-comment:
+    name: Coverage comment
+    needs: verify
+    # Same-repo, non-Dependabot PRs only: fork and Dependabot tokens are read-only.
+    # Those PRs still get coverage in the job summary.
+    if: always() && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pull-requests: write
+    steps:
+      - name: Create or update coverage comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$REPO" --name coverage-summary --dir .
+          { echo '<!-- jacoco-coverage -->'; echo '## JaCoCo coverage'; cat coverage.md; echo; echo "_Commit ${SHA::7}_"; } > body.md
+          id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- jacoco-coverage -->"))) | .id' | head -n1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@body.md >/dev/null
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -F body=@body.md >/dev/null
+          fi
