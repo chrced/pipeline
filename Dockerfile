@@ -7,7 +7,7 @@ COPY src src
 RUN ./mvnw -B -ntp package -DskipTests
 
 FROM eclipse-temurin:21-jre-alpine
-RUN addgroup -S app && adduser -S app -G app
+RUN apk upgrade --no-cache && addgroup -S app && adduser -S app -G app
 WORKDIR /app
 COPY --from=build --chown=app:app /workspace/target/pipeline-demo-0.0.1-SNAPSHOT.jar app.jar
 USER app

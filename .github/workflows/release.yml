@@ -8,8 +8,6 @@ jobs:
   verify:
     name: Verify
     uses: ./.github/workflows/verify.yml
-    secrets:
-      NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
   codeql:
     name: Release CodeQL
     runs-on: ubuntu-latest
