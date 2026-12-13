@@ -15,4 +15,10 @@ class HelloControllerTest {
         assertThat(new HelloController().version())
                 .containsEntry("version", "1.0.0");
     }
+
+    @Test
+    void returnsStatus() {
+        assertThat(new HelloController().status())
+                .containsEntry("status", "ready");
+    }
 }
