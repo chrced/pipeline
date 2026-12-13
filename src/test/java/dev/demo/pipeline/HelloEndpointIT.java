@@ -20,6 +20,14 @@ class HelloEndpointIT {
     }
 
     @Test
+    void servesVersionOverHttp() {
+        var response = client.getForEntity("/api/version", String.class);
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        assertThat(response.getHeaders().getContentType().toString()).startsWith("application/json");
+        assertThat(response.getBody()).contains("\"version\":\"1.0.0\"");
+    }
+
+    @Test
     void exposesHealth() {
         var response = client.getForEntity("/actuator/health", String.class);
         assertThat(response.getStatusCode().value()).isEqualTo(200);

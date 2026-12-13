@@ -9,4 +9,10 @@ class HelloControllerTest {
         assertThat(new HelloController().hello())
                 .containsEntry("message", "Hello from the DevSecOps pipeline!");
     }
+
+    @Test
+    void returnsVersion() {
+        assertThat(new HelloController().version())
+                .containsEntry("version", "1.0.0");
+    }
 }
