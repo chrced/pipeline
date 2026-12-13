@@ -89,6 +89,7 @@ jobs:
           if [ -n "$NVD_API_KEY" ]; then
             ./mvnw -B -ntp -Psecurity dependency-check:check -DnvdApiKey="$NVD_API_KEY"
           else
+            unset NVD_API_KEY
             ./mvnw -B -ntp -Psecurity dependency-check:check
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

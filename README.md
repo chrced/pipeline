@@ -34,6 +34,8 @@ The `staging` and `production` environments are restricted to `main`. Production
 
 OWASP Dependency-Check retrieves vulnerability data from the NVD. Add a repository Actions secret named `NVD_API_KEY` to avoid unauthenticated NVD rate limits; cached data is reused between runs.
 
+The Trivy ignore file documents two Spring Framework view-related CVEs that are not reachable in this JSON-only app: it defines no XSLT views or Server-Sent Events endpoints. Other high and critical findings remain blocking.
+
 ## Demonstrations
 
 1. Open a normal change PR and confirm the required checks pass. After merge, the release workflow publishes the image and reaches the production approval gate.

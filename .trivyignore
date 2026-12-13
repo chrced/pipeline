@@ -1,0 +1,4 @@
+# The app defines no XSLT views; the affected Spring MVC view path is not reachable.
+CVE-2026-47884
+# The app defines no Server-Sent Events or view-rendering endpoints.
+CVE-2026-47890
