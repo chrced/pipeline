@@ -12,29 +12,27 @@ jobs:
   verify:
     name: Verify
     uses: ./.github/workflows/verify.yml
-  coverage-comment:
-    name: Coverage comment
+  coverage-report:
+    name: Coverage report
     needs: verify
-    # Same-repo, non-Dependabot PRs only: fork and Dependabot tokens are read-only.
-    # Those PRs still get coverage in the job summary.
-    if: always() && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    if: always()
     runs-on: ubuntu-latest
+    # Runs only a pinned action on the JaCoCo XML artifact; no PR code is executed with this token.
+    # GitHub makes the token read-only for fork and Dependabot PRs, so those get a workflow summary only.
     permissions:
-      actions: read
+      contents: read
       pull-requests: write
     steps:
-      - name: Create or update coverage comment
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
-          SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          gh run download "$GITHUB_RUN_ID" --repo "$REPO" --name coverage-summary --dir .
-          { echo '<!-- jacoco-coverage -->'; echo '## JaCoCo coverage'; cat coverage.md; echo; echo "_Commit ${SHA::7}_"; } > body.md
-          id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- jacoco-coverage -->"))) | .id' | head -n1)
-          if [ -n "$id" ]; then
-            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@body.md >/dev/null
-          else
-            gh api "repos/$REPO/issues/$PR/comments" -F body=@body.md >/dev/null
-          fi
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: tests-and-coverage
+      - uses: madrapps/jacoco-report@e51ce1f46f7f8b5331593f935e59cbaf44b84920 # v1.8.0
+        with:
+          paths: site/jacoco/jacoco.xml
+          token: ${{ github.token }}
+          min-coverage-overall: 80
+          min-coverage-changed-files: 80
+          title: JaCoCo coverage
+          update-comment: true
+          comment-type: ${{ (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]') && 'both' || 'summary' }}
+          continue-on-error: false
