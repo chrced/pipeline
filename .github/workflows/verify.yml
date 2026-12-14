@@ -14,34 +14,17 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - id: maven
-        run: ./mvnw -B -ntp verify
+      - run: ./mvnw -B -ntp verify
       - name: Coverage summary
-        if: always()
-        env:
-          MAVEN_OUTCOME: ${{ steps.maven.outcome }}
         run: |
-          python3 - <<'PY2'
+          python3 - <<'PY'
           import os, xml.etree.ElementTree as ET
-          path = "target/site/jacoco/jacoco.xml"
-          if os.path.exists(path):
-              lines = ET.parse(path).getroot().find("./counter[@type='LINE']")
-              covered, missed = int(lines.get("covered")), int(lines.get("missed"))
-              ratio = covered / (covered + missed)
-              gate = "✅ Passed" if ratio >= 0.80 else "❌ Failed: below the 80% minimum"
-              body = f"Line coverage: **{ratio:.1%}** ({covered}/{covered + missed} lines)\n\nCoverage gate (minimum 80%): **{gate}**\n"
-          else:
-              body = "No JaCoCo report was produced; the build failed before coverage was measured.\n"
-          body += f"\nMaven build: `{os.environ['MAVEN_OUTCOME']}`\n"
-          open("coverage.md", "w").write(body)
+          root = ET.parse("target/site/jacoco/jacoco.xml").getroot()
+          lines = root.find("./counter[@type='LINE']")
+          covered, missed = int(lines.get("covered")), int(lines.get("missed"))
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
-              f.write("## Coverage\n" + body)
-          PY2
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
-        with:
-          name: coverage-summary
-          path: coverage.md
+              f.write(f"## Coverage\nLine coverage: **{covered / (covered + missed):.1%}** (minimum 80%).\n")
+          PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
