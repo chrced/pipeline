@@ -15,4 +15,9 @@ public class HelloController {
     public Map<String, String> version() {
         return Map.of("version", "1.0.0");
     }
+
+    @GetMapping("/api/status")
+    public Map<String, String> status() {
+        return Map.of("status", "ready");
+    }
 }

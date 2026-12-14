@@ -28,6 +28,13 @@ class HelloEndpointIT {
     }
 
     @Test
+    void servesStatusOverHttp() {
+        var response = client.getForEntity("/api/status", String.class);
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        assertThat(response.getBody()).contains("\"status\":\"ready\"");
+    }
+
+    @Test
     void exposesHealth() {
         var response = client.getForEntity("/actuator/health", String.class);
         assertThat(response.getStatusCode().value()).isEqualTo(200);
