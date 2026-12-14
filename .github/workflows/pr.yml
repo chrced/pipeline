@@ -30,9 +30,12 @@ jobs:
         with:
           paths: site/jacoco/jacoco.xml
           token: ${{ github.token }}
+          # Display-only: in v1.8.0 these thresholds just pick the pass/fail emoji and never fail the step.
+          # Maven's 80% line-coverage check in "Verify / Build and test" is the only coverage gate.
           min-coverage-overall: 80
           min-coverage-changed-files: 80
           title: JaCoCo coverage
           update-comment: true
           comment-type: ${{ (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]') && 'both' || 'summary' }}
+          # Fail only on runtime errors (missing report, comment API failure) so they are not hidden.
           continue-on-error: false
